@@ -66,8 +66,8 @@ pdf = Hpdf::Doc.build do
       {0.1, 0.4, 1.0},
       {0.55, 0.0, 0.85},
     ]
-    rainbow.each_with_index do |(r, g, b), i|
-      page.set_rgb_stroke r, g, b
+    rainbow.each_with_index do |(red, green, blue), i|
+      page.set_rgb_stroke red, green, blue
       page.line_width = 8
       page.arc W / 2, 0, 220 + i * 9, 0, 180
       page.stroke
