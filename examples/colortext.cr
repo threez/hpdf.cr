@@ -73,7 +73,7 @@ f = Hpdf::Doc.build do |pdf|
         move_text_pos 0, -5 - fsize
 
         # measure the number of characters which included in the page.
-        len = measure_text samp_text, width: width - 120, word_wrap: false
+        measure_text samp_text, width: width - 120, word_wrap: false
         show_text samp_text
 
         # print the description.
