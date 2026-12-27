@@ -175,4 +175,27 @@ describe Hpdf::Doc do
     enc.byte_type(text, 1).should eq Hpdf::ByteType::Lead
     enc.byte_type(text, 2).should eq Hpdf::ByteType::Trial
   end
+
+  it "can load ttf fonts from a collection" do
+    # a collection with one font: the header, then the font with its
+    # table offsets moved by the size of the header
+    ttf = File.open("spec/data/fonts/Roboto-Black.ttf", &.getb_to_end)
+    be = IO::ByteFormat::BigEndian
+    header = Bytes.new(16)
+    "ttcf".to_slice.copy_to(header)
+    be.encode(0x00010000_u32, header[4, 4])
+    be.encode(1_u32, header[8, 4])
+    be.encode(16_u32, header[12, 4])
+    be.decode(UInt16, ttf[4, 2]).times do |i|
+      field = ttf[12 + i * 16 + 8, 4]
+      be.encode(be.decode(UInt32, field) + 16, field)
+    end
+    file = File.tempfile("hpdf", ".ttc") { |io| io.write header; io.write ttf }
+
+    pdf = Hpdf::Doc.new
+    pdf.load_tt_font_from_collection_file(file.path, 0).should eq "Roboto-Black"
+    expect_raises(ArgumentError) { pdf.load_tt_font_from_collection_file(file.path, 1) }
+  ensure
+    file.try &.delete
+  end
 end

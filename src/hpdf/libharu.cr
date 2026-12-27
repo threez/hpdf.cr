@@ -106,7 +106,7 @@ lib LibHaru
   @[Raises]
   fun save_to_file = HPDF_SaveToFile(Doc, LibC::Char*) : Status
   @[Raises]
-  fun save_to_stream = HPDF_SaveToStream(Doc) : Void
+  fun save_to_stream = HPDF_SaveToStream(Doc) : Status
   @[Raises]
   fun get_stream_size = HPDF_GetStreamSize(Doc) : UInt
   @[Raises]
@@ -144,7 +144,7 @@ lib LibHaru
   @[Raises]
   fun load_tt_font_from_file = HPDF_LoadTTFontFromFile(Doc, LibC::Char*, Bool) : LibC::Char*
   @[Raises]
-  fun load_tt_font_from_file2 = HPDF_LoadTTFontFromFile2(Doc, LibC::Char*, UInt, Bool) : Status
+  fun load_tt_font_from_file2 = HPDF_LoadTTFontFromFile2(Doc, LibC::Char*, UInt, Bool) : LibC::Char*
   @[Raises]
   fun load_tt_font_from_mem = HPDF_LoadTTFontFromMemory(Doc, UInt8*, UInt, Bool) : LibC::Char*
   @[Raises]

@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   were rejected with "An invalid date-time value was set.".
 - `Doc#encoder` and `Encoder#type`, `#byte_type` and `#writing_mode` did not
   compile when used.
+- `Doc#load_tt_font_from_collection_file` did not compile when used.
 
 ## [1.0.1] - 2026-10-11
 
