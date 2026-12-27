@@ -26,6 +26,7 @@ module Hpdf
 
     @owner : Owner
     @pages : Array(Page)
+    @encoder_name : String?
 
     def initialize
       handle = Pointer(LibHaru::Doc).malloc(1)
@@ -287,7 +288,8 @@ module Hpdf
     # The default value of it is 'nil'.
     def encoder : Encoder?
       v = LibHaru.get_current_encoder(self)
-      Encoder.new(v, self) unless v.nil?
+      name = @encoder_name
+      Encoder.new(name, v, self) if name && !v.null?
     end
 
     # sets the current encoder for the document.
@@ -295,6 +297,7 @@ module Hpdf
     # * *encoding_name* the name of an encoding. (See `Encodings`)
     def encoder=(encoding_name : String)
       LibHaru.set_current_encoder(self, encoding_name)
+      @encoder_name = encoding_name
     end
 
     # see `encoder=`.

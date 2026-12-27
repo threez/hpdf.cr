@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not exist or cannot be read. It now raises `IO::Error`.
 - Dates in time zones whose offset is not a full hour, for example `+05:30`,
   were rejected with "An invalid date-time value was set.".
+- `Doc#encoder` and `Encoder#type`, `#byte_type` and `#writing_mode` did not
+  compile when used.
 
 ## [1.0.1] - 2026-10-11
 

@@ -152,4 +152,27 @@ describe Hpdf::Doc do
       pdf.creation_date.not_nil!.offset.should eq offset
     end
   end
+
+  it "returns the current encoder" do
+    pdf = Hpdf::Doc.new
+    pdf.encoder.should be_nil
+    pdf.encoder = "WinAnsiEncoding"
+    pdf.encoder.not_nil!.name.should eq "WinAnsiEncoding"
+    pdf.encoder.not_nil!.type.should eq Hpdf::EncoderType::SingleByte
+    pdf.new_doc
+    pdf.encoder.should be_nil
+  end
+
+  it "returns the byte type of an encoder" do
+    pdf = Hpdf::Doc.new
+    pdf.use_jp_encodings
+    enc = pdf.find_encoder("90ms-RKSJ-H")
+    text = Bytes[0x41, 0x82, 0xa0, 0]
+    enc.type.should eq Hpdf::EncoderType::DoubleByte
+    enc.writing_mode.should eq Hpdf::WritingMode::Horizontal
+    enc.unicode(0x82a0).should eq 'あ'
+    enc.byte_type(text, 0).should eq Hpdf::ByteType::Single
+    enc.byte_type(text, 1).should eq Hpdf::ByteType::Lead
+    enc.byte_type(text, 2).should eq Hpdf::ByteType::Trial
+  end
 end
