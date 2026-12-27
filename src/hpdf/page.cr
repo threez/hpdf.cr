@@ -1212,7 +1212,7 @@ module Hpdf
               spacing sp : Number = 0,
               &)
       # add line width to spacing, otherwise we see no effect of the spacing
-      sp = line_width + sp if sp > 0
+      sp = lw + sp if sp > 0
       table = Table.new(x, y, width, height, spacing: sp, fixed_row_height: fwh)
       with table yield table
       table.render(self) do |object, sym|

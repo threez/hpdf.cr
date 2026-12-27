@@ -91,10 +91,10 @@ module Hpdf
       top = 0
       rows.each do |row|
         column_offset = @rect.x - half_spacing
-        top += row_height(row) - half_spacing
+        top += row_height(row)
 
         row_rect = Rectangle.new(@rect.x,
-          @rect.top - top,
+          @rect.top - top + half_spacing,
           @rect.width + @spacing,
           row_height(row))
 

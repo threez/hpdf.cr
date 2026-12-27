@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Doc#load_raw_image_from_mem` and `Doc#load_raw1_bit_image` read memory behind
   the buffer, or crashed, if the buffer was too small for the given dimensions.
   They now raise `ArgumentError`.
+- `Page#table` with `spacing` used half of the spacing between rows, so the table
+  did not fill its rectangle, and it added the current line width of the page
+  instead of the given `line_width`.
 
 ## [1.0.1] - 2026-10-11
 

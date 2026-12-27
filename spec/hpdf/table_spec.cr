@@ -99,4 +99,29 @@ describe Hpdf::Table do
       end
     end
   end
+
+  it "separates cells by the line width and the spacing in both directions" do
+    rects = [] of Hpdf::Rectangle
+    testpage do |page|
+      page.line_width = 20
+      table(x: 100, y: 100, width: 300, height: 300, line_width: 1, spacing: 2) do
+        3.times do
+          row do
+            2.times { cell { |_, rect| rects << rect } }
+          end
+        end
+      end
+    end
+
+    # columns
+    (rects[1].left - rects[0].right).should be_close(3, 0.01)
+    rects[0].left.should be_close(100, 0.01)
+    rects[1].right.should be_close(400, 0.01)
+
+    # rows
+    rects[0].top.should be_close(400, 0.01)
+    (rects[0].bottom - rects[2].top).should be_close(3, 0.01)
+    (rects[2].bottom - rects[4].top).should be_close(3, 0.01)
+    rects[4].bottom.should be_close(100, 0.01)
+  end
 end
