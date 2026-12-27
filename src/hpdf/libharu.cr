@@ -91,60 +91,119 @@ lib LibHaru
     y : Real
   end
 
+  # The error handler raises, so every function may raise. The annotation tells
+  # the compiler, which otherwise ignores a `rescue` around the calls.
+
   # Document handling
+  @[Raises]
   fun new = HPDF_New((Status, Status, Void*) -> Void, Void*) : Doc
+  @[Raises]
   fun new_doc = HPDF_NewDoc(Doc) : Status
   fun free = HPDF_Free(Doc) : Void
+  fun get_error = HPDF_GetError(Doc) : Status
+  fun get_error_detail = HPDF_GetErrorDetail(Doc) : Status
+  fun reset_error = HPDF_ResetError(Doc) : Void
+  @[Raises]
   fun save_to_file = HPDF_SaveToFile(Doc, LibC::Char*) : Status
+  @[Raises]
   fun save_to_stream = HPDF_SaveToStream(Doc) : Void
+  @[Raises]
   fun get_stream_size = HPDF_GetStreamSize(Doc) : UInt
+  @[Raises]
   fun read_from_stream = HPDF_ReadFromStream(Doc, LibC::Char*, UInt*) : Status
+  @[Raises]
   fun reset_stream = HPDF_ResetStream(Doc) : Status
+  @[Raises]
   fun set_pages_configuration = HPDF_SetPagesConfiguration(Doc, UInt) : Status
+  @[Raises]
   fun set_page_layout = HPDF_SetPageLayout(Doc, UInt) : Status
+  @[Raises]
   fun get_page_layout = HPDF_GetPageLayout(Doc) : UInt
+  @[Raises]
   fun set_page_mode = HPDF_SetPageMode(Doc, UInt) : Status
+  @[Raises]
   fun get_page_mode = HPDF_GetPageMode(Doc) : UInt
+  @[Raises]
   fun get_viewer_preference = HPDF_GetViewerPreference(Doc) : UInt
+  @[Raises]
   fun set_viewer_preference = HPDF_SetViewerPreference(Doc, UInt) : Status
+  @[Raises]
   fun get_page_by_index = HPDF_GetPageByIndex(Doc, UInt) : Page
+  @[Raises]
   fun set_open_action = HPDF_SetOpenAction(Doc, Destination) : Status
+  @[Raises]
   fun get_current_page = HPDF_GetCurrentPage(Doc) : Page
+  @[Raises]
   fun add_page = HPDF_AddPage(Doc) : Page
+  @[Raises]
   fun insert_page = HPDF_InsertPage(Doc, Page) : Page
+  @[Raises]
   fun get_font = HPDF_GetFont(Doc, LibC::Char*, LibC::Char*) : Font
+  @[Raises]
   fun load_type1_font_from_file = HPDF_LoadType1FontFromFile(Doc, LibC::Char*, LibC::Char*) : LibC::Char*
+  @[Raises]
   fun load_tt_font_from_file = HPDF_LoadTTFontFromFile(Doc, LibC::Char*, Bool) : LibC::Char*
+  @[Raises]
   fun load_tt_font_from_file2 = HPDF_LoadTTFontFromFile2(Doc, LibC::Char*, UInt, Bool) : Status
+  @[Raises]
   fun load_tt_font_from_mem = HPDF_LoadTTFontFromMemory(Doc, UInt8*, UInt, Bool) : LibC::Char*
+  @[Raises]
   fun add_page_label = HPDF_AddPageLabel(Doc, UInt, UInt, UInt, LibC::Char*) : Status
+  @[Raises]
   fun use_jp_fonts = HPDF_UseJPFonts(Doc) : Status
+  @[Raises]
   fun use_kr_fonts = HPDF_UseKRFonts(Doc) : Status
+  @[Raises]
   fun use_cns_fonts = HPDF_UseCNSFonts(Doc) : Status
+  @[Raises]
   fun use_cnt_fonts = HPDF_UseCNTFonts(Doc) : Status
+  @[Raises]
   fun create_outline = HPDF_CreateOutline(Doc, Outline, LibC::Char*, Encoder) : Outline
+  @[Raises]
   fun get_encoder = HPDF_GetEncoder(Doc, LibC::Char*) : Encoder
+  @[Raises]
   fun get_current_encoder = HPDF_GetCurrentEncoder(Doc) : Encoder
+  @[Raises]
   fun set_current_encoder = HPDF_SetCurrentEncoder(Doc, LibC::Char*) : Status
+  @[Raises]
   fun use_jp_encodings = HPDF_UseJPEncodings(Doc) : Status
+  @[Raises]
   fun use_kr_encodings = HPDF_UseKREncodings(Doc) : Status
+  @[Raises]
   fun use_cns_encodings = HPDF_UseCNSEncodings(Doc) : Status
+  @[Raises]
   fun use_cnt_encodings = HPDF_UseCNTEncodings(Doc) : Status
+  @[Raises]
   fun use_utf_encodings = HPDF_UseUTFEncodings(Doc) : Status
+  @[Raises]
   fun load_png_image_from_file = HPDF_LoadPngImageFromFile(Doc, LibC::Char*) : Image
+  @[Raises]
   fun load_png_image_from_file2 = HPDF_LoadPngImageFromFile2(Doc, LibC::Char*) : Image
+  @[Raises]
   fun load_raw_image_from_file = HPDF_LoadRawImageFromFile(Doc, LibC::Char*, UInt, UInt, UInt) : Image
+  @[Raises]
   fun load_raw_image_from_mem = HPDF_LoadRawImageFromMem(Doc, LibC::Char*, UInt, UInt, UInt, UInt) : Image
+  @[Raises]
   fun load_jpeg_image_from_file = HPDF_LoadJpegImageFromFile(Doc, LibC::Char*) : Image
+  @[Raises]
   fun load_png_image_from_mem = HPDF_LoadPngImageFromMem(Doc, UInt8*, UInt) : Image
+  @[Raises]
   fun load_jpeg_image_from_mem = HPDF_LoadJpegImageFromMem(Doc, UInt8*, UInt) : Image
+  @[Raises]
   fun image_load_raw1_bit_image_from_mem = HPDF_Image_LoadRaw1BitImageFromMem(Doc, UInt8*, UInt, UInt, UInt, Bool, Bool) : Image
+  @[Raises]
   fun set_info_attr = HPDF_SetInfoAttr(Doc, UInt, LibC::Char*) : Status
+  @[Raises]
   fun get_info_attr = HPDF_GetInfoAttr(Doc, UInt) : LibC::Char*
+  @[Raises]
   fun set_info_date_attr = HPDF_SetInfoDateAttr(Doc, UInt, Date) : Status
+  @[Raises]
   fun set_password = HPDF_SetPassword(Doc, LibC::Char*, LibC::Char*) : Status
+  @[Raises]
   fun set_permission = HPDF_SetPermission(Doc, UInt) : Status
+  @[Raises]
   fun set_encryption_mode = HPDF_SetEncryptionMode(Doc, UInt, UInt) : Status
+  @[Raises]
   fun set_compression_mode = HPDF_SetCompressionMode(Doc, UInt) : Status
 
   # PDF/A conformance and embedded file attachments
@@ -178,184 +237,345 @@ lib LibHaru
 
   type OutputIntent = Void*
 
+  @[Raises]
   fun set_pdfa_conformance = HPDF_SetPDFAConformance(Doc, PDFAType) : Status
+  @[Raises]
   fun pdfa_add_xmp_metadata = HPDF_PDFA_AddXmpMetadata(Doc) : Status
+  @[Raises]
   fun pdfa_add_xmp_extension = HPDF_PDFA_AddXmpExtension(Doc, LibC::Char*) : Status
+  @[Raises]
   fun add_pdfa_xmp_extension = HPDF_AddPDFAXmpExtension(Doc, LibC::Char*) : Status
+  @[Raises]
   fun pdfa_generate_id = HPDF_PDFA_GenerateID(Doc) : Status
+  @[Raises]
   fun load_icc_profile_from_file = HPDF_LoadIccProfileFromFile(Doc, LibC::Char*, LibC::Int) : OutputIntent
+  @[Raises]
   fun append_output_intents = HPDF_AppendOutputIntents(Doc, LibC::Char*, OutputIntent) : Status
+  @[Raises]
   fun attach_file = HPDF_AttachFile(Doc, LibC::Char*) : EmbeddedFile
+  @[Raises]
   fun embedded_file_set_name = HPDF_EmbeddedFile_SetName(EmbeddedFile, LibC::Char*) : Status
+  @[Raises]
   fun embedded_file_set_description = HPDF_EmbeddedFile_SetDescription(EmbeddedFile, LibC::Char*) : Status
+  @[Raises]
   fun embedded_file_set_subtype = HPDF_EmbeddedFile_SetSubtype(EmbeddedFile, LibC::Char*) : Status
+  @[Raises]
   fun embedded_file_set_af_relationship = HPDF_EmbeddedFile_SetAFRelationship(EmbeddedFile, AFRelationship) : Status
+  @[Raises]
   fun embedded_file_set_creation_date = HPDF_EmbeddedFile_SetCreationDate(EmbeddedFile, Date) : Status
+  @[Raises]
   fun embedded_file_set_last_modification_date = HPDF_EmbeddedFile_SetLastModificationDate(EmbeddedFile, Date) : Status
+  @[Raises]
   fun embedded_file_set_size = HPDF_EmbeddedFile_SetSize(EmbeddedFile, UInt64) : Status
 
   # Page handling
+  @[Raises]
   fun page_set_width = HPDF_Page_SetWidth(Page, Real) : Status
+  @[Raises]
   fun page_set_height = HPDF_Page_SetHeight(Page, Real) : Status
+  @[Raises]
   fun page_set_size = HPDF_Page_SetSize(Page, Int, Int) : Status
+  @[Raises]
   fun page_set_rotate = HPDF_Page_SetRotate(Page, UInt16) : Status
+  @[Raises]
   fun page_get_height = HPDF_Page_GetHeight(Page) : Real
+  @[Raises]
   fun page_get_width = HPDF_Page_GetWidth(Page) : Real
+  @[Raises]
   fun page_create_destination = HPDF_Page_CreateDestination(Page) : Destination
+  @[Raises]
   fun page_create_text_annotation = HPDF_Page_CreateTextAnnot(Page, Rect, LibC::Char*, Encoder) : Annotation
+  @[Raises]
   fun page_create_link_annotation = HPDF_Page_CreateLinkAnnot(Page, Rect, Destination) : Annotation
+  @[Raises]
   fun page_create_uri_link_annotation = HPDF_Page_CreateURILinkAnnot(Page, Rect, LibC::Char*) : Annotation
+  @[Raises]
   fun page_text_width = HPDF_Page_TextWidth(Page, LibC::Char*) : Real
+  @[Raises]
   fun page_measure_text = HPDF_Page_MeasureText(Page, LibC::Char*, Real, Bool, Real*) : UInt
+  @[Raises]
   fun page_get_g_mode = HPDF_Page_GetGMode(Page) : UInt16
+  @[Raises]
   fun page_get_current_pos = HPDF_Page_GetCurrentPos(Page) : Point
+  @[Raises]
   fun page_get_current_text_pos = HPDF_Page_GetCurrentTextPos(Page) : Point
+  @[Raises]
   fun page_get_current_font = HPDF_Page_GetCurrentFont(Page) : Font
+  @[Raises]
   fun page_get_current_font_size = HPDF_Page_GetCurrentFontSize(Page) : Real
+  @[Raises]
   fun page_get_trans_matrix = HPDF_Page_GetTransMatrix(Page) : TransMatrix
+  @[Raises]
   fun page_get_line_width = HPDF_Page_GetLineWidth(Page) : Real
+  @[Raises]
   fun page_get_line_cap = HPDF_Page_GetLineCap(Page) : UInt
+  @[Raises]
   fun page_get_line_join = HPDF_Page_GetLineJoin(Page) : UInt
+  @[Raises]
   fun page_get_miter_limit = HPDF_Page_GetMiterLimit(Page) : Real
+  @[Raises]
   fun page_get_dash = HPDF_Page_GetDash(Page) : DashMode
+  @[Raises]
   fun page_get_flat = HPDF_Page_GetFlat(Page) : Real
+  @[Raises]
   fun page_get_text_leading = HPDF_Page_GetTextLeading(Page) : Real
+  @[Raises]
   fun page_get_text_matrix = HPDF_Page_GetTextMatrix(Page) : TransMatrix
+  @[Raises]
   fun page_set_flat = HPDF_Page_SetFlat(Page, Real) : Status
+  @[Raises]
   fun page_get_char_space = HPDF_Page_GetCharSpace(Page) : Real
+  @[Raises]
   fun page_get_word_space = HPDF_Page_GetWordSpace(Page) : Real
+  @[Raises]
   fun page_get_horizontal_scalling = HPDF_Page_GetHorizontalScalling(Page) : Real
+  @[Raises]
   fun page_get_text_rendering_mode = HPDF_Page_GetTextRenderingMode(Page) : UInt
+  @[Raises]
   fun page_get_text_rise = HPDF_Page_GetTextRise(Page) : Real
+  @[Raises]
   fun page_get_rgb_fill = HPDF_Page_GetRGBFill(Page) : RGB
+  @[Raises]
   fun page_get_rgb_stroke = HPDF_Page_GetRGBStroke(Page) : RGB
+  @[Raises]
   fun page_get_cmyk_fill = HPDF_Page_GetCMYKFill(Page) : CMYK
+  @[Raises]
   fun page_get_cmyk_stroke = HPDF_Page_GetCMYKStroke(Page) : CMYK
+  @[Raises]
   fun page_execute_x_object = HPDF_Page_ExecuteXObject(Page, XObject) : Status
+  @[Raises]
   fun page_create_x_object_from_image = HPDF_Page_CreateXObjectFromImage(Doc, Page, Rect, Image, Bool) : XObject
+  @[Raises]
   fun page_create_x_object_as_white_rect = HPDF_Page_CreateXObjectAsWhiteRect(Doc, Page, Rect) : XObject
+  @[Raises]
   fun page_get_gray_fill = HPDF_Page_GetGrayFill(Page) : Real
+  @[Raises]
   fun page_get_gray_stroke = HPDF_Page_GetGrayStroke(Page) : Real
+  @[Raises]
   fun page_get_stroking_color_space = HPDF_Page_GetStrokingColorSpace(Page) : UInt
+  @[Raises]
   fun page_get_filling_color_space = HPDF_Page_GetFillingColorSpace(Page) : UInt
+  @[Raises]
   fun page_get_g_state_depth = HPDF_Page_GetGStateDepth(Page) : UInt
+  @[Raises]
   fun page_set_slide_show = HPDF_Page_SetSlideShow(Page, UInt, Real, Real) : Status
 
   # Graphics
+  @[Raises]
   fun page_set_line_width = HPDF_Page_SetLineWidth(Page, Real) : Status
+  @[Raises]
   fun page_set_line_cap = HPDF_Page_SetLineCap(Page, UInt) : Status
+  @[Raises]
   fun page_set_line_join = HPDF_Page_SetLineJoin(Page, UInt) : Status
+  @[Raises]
   fun page_set_miter_limit = HPDF_Page_SetMiterLimit(Page, Real) : Status
+  @[Raises]
   fun page_set_dash = HPDF_Page_SetDash(Page, Real*, UInt, Real) : Status
+  @[Raises]
   fun page_set_ext_g_state = HPDF_Page_SetExtGState(Page, ExtGState) : Status
+  @[Raises]
   fun create_ext_g_state = HPDF_CreateExtGState(Doc) : ExtGState
+  @[Raises]
   fun ext_g_state_set_alpha_stroke = HPDF_ExtGState_SetAlphaStroke(ExtGState, Real) : Status
+  @[Raises]
   fun ext_g_state_set_alpha_fill = HPDF_ExtGState_SetAlphaFill(ExtGState, Real) : Status
+  @[Raises]
   fun ext_g_state_set_blend_mode = HPDF_ExtGState_SetBlendMode(ExtGState, UInt) : Status
+  @[Raises]
   fun page_gsave = HPDF_Page_GSave(Page) : Status
+  @[Raises]
   fun page_grestore = HPDF_Page_GRestore(Page) : Status
+  @[Raises]
   fun page_concat = HPDF_Page_Concat(Page, Real, Real, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_move_to = HPDF_Page_MoveTo(Page, Real, Real) : Status
+  @[Raises]
   fun page_line_to = HPDF_Page_LineTo(Page, Real, Real) : Status
+  @[Raises]
   fun page_curve_to = HPDF_Page_CurveTo(Page, Real, Real, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_curve_to2 = HPDF_Page_CurveTo2(Page, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_curve_to3 = HPDF_Page_CurveTo3(Page, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_close_path = HPDF_Page_ClosePath(Page) : Status
+  @[Raises]
   fun page_rectangle = HPDF_Page_Rectangle(Page, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_stroke = HPDF_Page_Stroke(Page) : Status
+  @[Raises]
   fun page_close_path_stroke = HPDF_Page_ClosePathStroke(Page) : Status
+  @[Raises]
   fun page_fill = HPDF_Page_Fill(Page) : Status
+  @[Raises]
   fun page_eofill = HPDF_Page_Eofill(Page) : Status
+  @[Raises]
   fun page_fill_stroke = HPDF_Page_FillStroke(Page) : Status
+  @[Raises]
   fun page_eofill_stroke = HPDF_Page_EofillStroke(Page) : Status
+  @[Raises]
   fun page_close_path_fill_stroke = HPDF_Page_ClosePathFillStroke(Page) : Status
+  @[Raises]
   fun page_close_path_eofill_stroke = HPDF_Page_ClosePathEofillStroke(Page) : Status
+  @[Raises]
   fun page_end_path = HPDF_Page_EndPath(Page) : Status
+  @[Raises]
   fun page_clip = HPDF_Page_Clip(Page) : Status
+  @[Raises]
   fun page_eoclip = HPDF_Page_Eoclip(Page) : Status
+  @[Raises]
   fun page_begin_text = HPDF_Page_BeginText(Page) : Status
+  @[Raises]
   fun page_end_text = HPDF_Page_EndText(Page) : Status
+  @[Raises]
   fun page_set_char_space = HPDF_Page_SetCharSpace(Page, Real) : Status
+  @[Raises]
   fun page_set_word_space = HPDF_Page_SetWordSpace(Page, Real) : Status
+  @[Raises]
   fun page_set_horizontal_scalling = HPDF_Page_SetHorizontalScalling(Page, Real) : Status
+  @[Raises]
   fun page_set_text_leading = HPDF_Page_SetTextLeading(Page, Real) : Status
+  @[Raises]
   fun page_set_font_and_size = HPDF_Page_SetFontAndSize(Page, Font, Real) : Status
+  @[Raises]
   fun page_set_text_rendering_mode = HPDF_Page_SetTextRenderingMode(Page, UInt) : Status
+  @[Raises]
   fun page_set_text_rise = HPDF_Page_SetTextRise(Page, Real) : Status
+  @[Raises]
   fun page_move_text_pos = HPDF_Page_MoveTextPos(Page, Real, Real) : Status
+  @[Raises]
   fun page_move_text_pos2 = HPDF_Page_MoveTextPos2(Page, Real, Real) : Status
+  @[Raises]
   fun page_set_text_matrix = HPDF_Page_SetTextMatrix(Page, Real, Real, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_move_to_next_line = HPDF_Page_MoveToNextLine(Page) : Status
+  @[Raises]
   fun page_show_text = HPDF_Page_ShowText(Page, LibC::Char*) : Status
+  @[Raises]
   fun page_show_text_next_line = HPDF_Page_ShowTextNextLine(Page, LibC::Char*) : Status
+  @[Raises]
   fun page_show_text_next_line_ex = HPDF_Page_ShowTextNextLineEx(Page, Real, Real, LibC::Char*) : Status
+  @[Raises]
   fun page_set_gray_fill = HPDF_Page_SetGrayFill(Page, Real) : Status
+  @[Raises]
   fun page_set_gray_stroke = HPDF_Page_SetGrayStroke(Page, Real) : Status
+  @[Raises]
   fun page_set_rgb_fill = HPDF_Page_SetRGBFill(Page, Real, Real, Real) : Status
+  @[Raises]
   fun page_set_rgb_stroke = HPDF_Page_SetRGBStroke(Page, Real, Real, Real) : Status
+  @[Raises]
   fun page_set_cmyk_fill = HPDF_Page_SetCMYKFill(Page, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_set_cmyk_stroke = HPDF_Page_SetCMYKStroke(Page, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_draw_image = HPDF_Page_DrawImage(Page, Image, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_set_zoom = HPDF_Page_SetZoom(Page, Real) : Status
+  @[Raises]
   fun page_set_boundary = HPDF_Page_SetBoundary(Page, Int, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_circle = HPDF_Page_Circle(Page, Real, Real, Real) : Status
+  @[Raises]
   fun page_ellipse = HPDF_Page_Ellipse(Page, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_arc = HPDF_Page_Arc(Page, Real, Real, Real, Real, Real) : Status
+  @[Raises]
   fun page_text_out = HPDF_Page_TextOut(Page, Real, Real, LibC::Char*) : Status
 
   # Shading
+  @[Raises]
   fun shading_new = HPDF_Shading_New(Doc, UInt, UInt, Real, Real, Real, Real) : Shading
+  @[Raises]
   fun shading_add_vertex_rgb = HPDF_Shading_AddVertexRGB(Shading, UInt, Real, Real, UInt8, UInt8, UInt8) : Status
+  @[Raises]
   fun page_set_shading = HPDF_Page_SetShading(Page, Shading) : Status
 
   # Font handling
+  @[Raises]
   fun font_get_font_name = HPDF_Font_GetFontName(Font) : LibC::Char*
+  @[Raises]
   fun font_get_encoding_name = HPDF_Font_GetEncodingName(Font) : LibC::Char*
+  @[Raises]
   fun font_get_unicode_width = HPDF_Font_GetUnicodeWidth(Font, UInt16) : Int
+  @[Raises]
   fun font_get_b_box = HPDF_Font_GetBBox(Font) : Rect
+  @[Raises]
   fun font_get_ascent = HPDF_Font_GetAscent(Font) : Int
+  @[Raises]
   fun font_get_descent = HPDF_Font_GetDescent(Font) : Int
+  @[Raises]
   fun font_get_x_height = HPDF_Font_GetXHeight(Font) : UInt
+  @[Raises]
   fun font_get_cap_height = HPDF_Font_GetCapHeight(Font) : UInt
+  @[Raises]
   fun font_text_width = HPDF_Font_TextWidth(Font, LibC::Char*, UInt) : TextWidth
+  @[Raises]
   fun font_measure_text = HPDF_Font_MeasureText(Font, LibC::Char*, UInt, Real, Real, Real, Real, Bool, Real*) : UInt
+  @[Raises]
   fun page_text_rect = HPDF_Page_TextRect(Page, Real, Real, Real, Real, LibC::Char*, UInt, UInt*) : Status
 
   # Encoding
+  @[Raises]
   fun encoder_get_type = HPDF_Encoder_GetType(Encoder) : UInt
+  @[Raises]
   fun encoder_get_byte_type = HPDF_Encoder_GetByteType(Encoder, LibC::Char*, UInt) : UInt
+  @[Raises]
   fun encoder_get_unicode = HPDF_Encoder_GetUnicode(Encoder, UInt16) : UInt16
+  @[Raises]
   fun encoder_get_writing_mode = HPDF_Encoder_GetWritingMode(Encoder) : UInt
 
   # Annotation
+  @[Raises]
   fun link_annot_set_highlight_mode = HPDF_LinkAnnot_SetHighlightMode(Annotation, UInt) : Status
+  @[Raises]
   fun link_annot_set_border_style = HPDF_LinkAnnot_SetBorderStyle(Annotation, Real, UInt16, UInt16) : Status
+  @[Raises]
   fun text_annot_set_icon = HPDF_TextAnnot_SetIcon(Annotation, UInt) : Status
+  @[Raises]
   fun text_annot_set_opened = HPDF_TextAnnot_SetOpened(Annotation, Bool) : Status
 
   # Outline
+  @[Raises]
   fun outline_set_opened = HPDF_Outline_SetOpened(Outline, Bool) : Status
+  @[Raises]
   fun outline_set_destination = HPDF_Outline_SetDestination(Outline, Destination) : Status
 
   # Destination
+  @[Raises]
   fun destination_set_xyz = HPDF_Destination_SetXYZ(Destination, Real, Real, Real) : Status
+  @[Raises]
   fun destination_set_fit = HPDF_Destination_SetFit(Destination) : Status
+  @[Raises]
   fun destination_set_fit_h = HPDF_Destination_SetFitH(Destination, Real) : Status
+  @[Raises]
   fun destination_set_fit_v = HPDF_Destination_SetFitV(Destination, Real) : Status
+  @[Raises]
   fun destination_set_fit_r = HPDF_Destination_SetFitR(Destination, Real, Real, Real, Real) : Status
+  @[Raises]
   fun destination_set_fit_b = HPDF_Destination_SetFitB(Destination) : Status
+  @[Raises]
   fun destination_set_fit_bh = HPDF_Destination_SetFitBH(Destination, Real) : Status
+  @[Raises]
   fun destination_set_fit_bv = HPDF_Destination_SetFitBV(Destination, Real) : Status
 
   # Image
+  @[Raises]
   fun image_get_size = HPDF_Image_GetSize(Image) : Point
+  @[Raises]
   fun image_get_size2 = HPDF_Image_GetSize2(Image, Point*) : Status
+  @[Raises]
   fun image_get_width = HPDF_Image_GetWidth(Image) : UInt
+  @[Raises]
   fun image_get_height = HPDF_Image_GetHeight(Image) : UInt
+  @[Raises]
   fun image_get_bits_per_component = HPDF_Image_GetBitsPerComponent(Image) : UInt
+  @[Raises]
   fun image_get_color_space = HPDF_Image_GetColorSpace(Image) : LibC::Char*
+  @[Raises]
   fun image_set_color_mask = HPDF_Image_SetColorMask(Image, UInt, UInt, UInt, UInt, UInt, UInt) : Status
+  @[Raises]
   fun image_set_mask_image = HPDF_Image_SetMaskImage(Image, Image) : Status
+  @[Raises]
   fun image_add_smask = HPDF_Image_AddSMask(Image, Image) : Status
 
   # Exception codes

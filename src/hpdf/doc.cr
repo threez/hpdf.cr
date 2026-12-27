@@ -10,7 +10,9 @@ module Hpdf
     # Concentrating the finalizer here lets `Doc` itself stay non-finalizable,
     # which avoids Boehm's "Finalization cycle involving (???)" warning.
     private class Owner
-      def initialize(@doc : LibHaru::Doc)
+      # *handle* is read by the error handler, which only gets a pointer from C.
+      # The reference keeps it alive.
+      def initialize(@doc : LibHaru::Doc, @handle : Pointer(LibHaru::Doc))
       end
 
       def to_unsafe
@@ -26,13 +28,18 @@ module Hpdf
     @pages : Array(Page)
 
     def initialize
-      doc = LibHaru.new(->(error_no, detail_no, _user_data) {
+      handle = Pointer(LibHaru::Doc).malloc(1)
+      doc = LibHaru.new(->(error_no, detail_no, user_data) {
+        # libharu refuses all further calls until the error is reset
+        pdf = user_data.as(LibHaru::Doc*).value
+        LibHaru.reset_error(pdf) if pdf
         raise Hpdf.errcode(error_no, detail_no)
-      }, nil)
+      }, handle.as(Void*))
       unless doc
         raise Error.new("error: cannot create PdfDoc object")
       end
-      @owner = Owner.new(doc)
+      handle.value = doc
+      @owner = Owner.new(doc, handle)
       @pages = Array(Page).new
     end
 

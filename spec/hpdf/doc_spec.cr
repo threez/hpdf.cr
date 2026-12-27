@@ -127,4 +127,19 @@ describe Hpdf::Doc do
       pdf.set_password_and_permission "test1234"
     end
   end
+
+  # Without `@[Raises]` on the binding the compiler does not expect an exception
+  # from a C call, and a `rescue` around `font` was ignored.
+  it "raises errors that can be rescued and stays usable afterwards" do
+    pdf = Hpdf::Doc.new
+    pdf.add_page
+
+    expect_raises(ArgumentError, "font") { pdf.font "NoSuchFont" }
+    expect_raises(IO::Error, "Cannot open a file") do
+      pdf.load_png_image_from_file "spec/data/missing.png"
+    end
+
+    pdf.add_page
+    pdf.to_io.to_s[0..4].should eq "%PDF-"
+  end
 end

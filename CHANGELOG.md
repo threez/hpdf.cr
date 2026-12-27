@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Errors raised by many methods, for example `Doc#font` or
+  `Doc#load_png_image_from_file`, could not be rescued and ended the program.
+  After an error that could be rescued every further call on the document failed
+  with "An invalid document handle is set."; now the document stays usable.
+
 ## [1.0.1] - 2026-10-11
 
 ### Changed
