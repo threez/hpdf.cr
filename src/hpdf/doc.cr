@@ -871,6 +871,7 @@ module Hpdf
                     creation_date : Time? = nil,
                     modification_date : Time? = nil) : self
       ef = LibHaru.attach_file(self, path)
+      raise_error unless ef # libharu does not call the error handler here
       LibHaru.embedded_file_set_name(ef, name)
       LibHaru.embedded_file_set_subtype(ef, subtype)
       LibHaru.embedded_file_set_af_relationship(ef, LibHaru::AFRelationship.new(relationship.value.to_u32))
@@ -916,6 +917,14 @@ module Hpdf
     def page(klass = Page, &)
       page = add_custom_page(klass)
       with page yield page
+    end
+
+    # raises the error that is recorded in the document
+    private def raise_error
+      error_no = LibHaru.get_error(self)
+      detail_no = LibHaru.get_error_detail(self)
+      LibHaru.reset_error(self)
+      raise Hpdf.errcode(error_no, detail_no)
     end
   end
 end
