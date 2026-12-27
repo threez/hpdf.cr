@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of the given `line_width`.
 - `Page#width=` and `Page#height=` dropped the fraction, so a page could not have
   the exact size of, for example, ISO A5 (419.53 x 595.28).
+- `Doc#page_by_index` reported "An error returned from Zlib." for an invalid index.
 
 ## [1.0.1] - 2026-10-11
 

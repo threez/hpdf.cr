@@ -198,4 +198,10 @@ describe Hpdf::Doc do
   ensure
     file.try &.delete
   end
+
+  it "names the problem if the page index is invalid" do
+    pdf = Hpdf::Doc.new
+    pdf.add_page
+    expect_raises(ArgumentError, "page index") { pdf.page_by_index 3 }
+  end
 end

@@ -88,7 +88,7 @@ module Hpdf
     LibHaru::HPDF_UNSUPPORTED_TYPE1_FONT       => {:argument, "Failed to parse .PFB file."},
     LibHaru::HPDF_XREF_COUNT_ERR               => {:error, "Internal error. The consistency of the data was lost."},
     LibHaru::HPDF_ZLIB_ERROR                   => {:argument, "An error has occurred while executing a function of Zlib."},
-    LibHaru::HPDF_INVALID_PAGE_INDEX           => {:argument, "An error returned from Zlib."},
+    LibHaru::HPDF_INVALID_PAGE_INDEX           => {:argument, "An invalid page index was set."},
     LibHaru::HPDF_INVALID_URI                  => {:argument, "An invalid URI was set."},
     LibHaru::HPDF_PAGELAYOUT_OUT_OF_RANGE      => {:argument, "An invalid page-layout was set."},
     LibHaru::HPDF_PAGEMODE_OUT_OF_RANGE        => {:argument, "An invalid page-mode was set."},
