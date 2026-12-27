@@ -398,4 +398,12 @@ describe Hpdf::Image do
       text_width("äöü").should eq width
     end
   end
+
+  it "keeps fractions of the page size" do
+    pdf = Hpdf::Doc.new
+    page = pdf.add_page
+    page.width = 419.53
+    page.height = 595.28
+    pdf.to_io.to_s.scrub.should match /MediaBox \[ 0 0 419\.5\d* 595\.2\d* \]/
+  end
 end

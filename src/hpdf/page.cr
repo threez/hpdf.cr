@@ -31,14 +31,14 @@ module Hpdf
     #
     # * *w* Specify the new width of a page. The valid value is between 3 and 14400.
     def width=(w : Number)
-      LibHaru.page_set_width(self, uint(w))
+      LibHaru.page_set_width(self, real(w))
     end
 
     # changes the height of a page.
     #
     # * *h* Specify the new height of a page. The valid value is between 3 and 14400.
     def height=(h : Number)
-      LibHaru.page_set_height(self, uint(h))
+      LibHaru.page_set_height(self, real(h))
     end
 
     # changes the size and direction of a page to a predefined size.
