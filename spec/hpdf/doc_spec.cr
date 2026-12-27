@@ -142,4 +142,14 @@ describe Hpdf::Doc do
     pdf.add_page
     pdf.to_io.to_s[0..4].should eq "%PDF-"
   end
+
+  it "can set dates with offsets that are not full hours" do
+    pdf = Hpdf::Doc.new
+    [19800, 34200, -12600, -16200, 3600, -18000].each do |offset|
+      time = Time.local(2024, 1, 2, 3, 4, 5, location: Time::Location.fixed(offset))
+      pdf.creation_date = time
+      pdf.creation_date.should eq time
+      pdf.creation_date.not_nil!.offset.should eq offset
+    end
+  end
 end
