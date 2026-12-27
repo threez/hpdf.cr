@@ -645,6 +645,16 @@ module Hpdf
     def load_raw_image_from_mem(buf, width : Number, height : Number,
                                 color_space : ColorSpace = ColorSpace::DeviceRgb,
                                 bits_per_component : UInt8 = 8)
+      if buf.responds_to?(:size)
+        # the number of bytes libharu reads
+        required = if color_space.device_gray? && bits_per_component == 1
+                     (width.to_u64 + 7) // 8 * height.to_u64
+                   else
+                     components = {ColorSpace::DeviceRgb => 3, ColorSpace::DeviceCmyk => 4}[color_space]? || 1
+                     (width.to_u64 * height.to_u64 * bits_per_component + 7) // 8 * components
+                   end
+        check_buffer buf.size, required
+      end
       Image.new(LibHaru.load_raw_image_from_mem(self, buf, uint(width), uint(height), color_space, uint(bits_per_component)), self)
     end
 
@@ -686,6 +696,7 @@ module Hpdf
     def load_raw1_bit_image(source : Bytes, *, width : Number, height : Number,
                             line_width : Number, black_is1 : Bool = true,
                             top_is_first : Bool = true) : Image
+      check_buffer source.size, {line_width.to_u64, (width.to_u64 + 7) // 8}.max * height.to_u64
       Image.new(LibHaru.image_load_raw1_bit_image_from_mem(
         self, source.to_unsafe, uint(width), uint(height), uint(line_width),
         bool(black_is1), bool(top_is_first)
@@ -920,6 +931,12 @@ module Hpdf
     def page(klass = Page, &)
       page = add_custom_page(klass)
       with page yield page
+    end
+
+    # libharu reads *required* bytes without knowing the size of the buffer
+    private def check_buffer(size, required)
+      return if size >= required
+      raise ArgumentError.new("the buffer has #{size} bytes, but the image needs #{required}")
     end
 
     # raises the error that is recorded in the document

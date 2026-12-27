@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   characters that take more than one byte. `Page#measure_text_width` counted one
   character too many for encoded text.
 - `Page#use_encoding` did not restore the encoding if its block raised.
+- `Doc#load_raw_image_from_mem` and `Doc#load_raw1_bit_image` read memory behind
+  the buffer, or crashed, if the buffer was too small for the given dimensions.
+  They now raise `ArgumentError`.
 
 ## [1.0.1] - 2026-10-11
 
