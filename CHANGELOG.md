@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-27
+
 ### Fixed
 
 - Errors raised by many methods, for example `Doc#font` or
