@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Doc#encoder` and `Encoder#type`, `#byte_type` and `#writing_mode` did not
   compile when used.
 - `Doc#load_tt_font_from_collection_file` did not compile when used.
+- `Font#text_width` and `Font#measure_text` ignored the end of strings with
+  characters that take more than one byte. `Page#measure_text_width` counted one
+  character too many for encoded text.
+- `Page#use_encoding` did not restore the encoding if its block raised.
 
 ## [1.0.1] - 2026-10-11
 

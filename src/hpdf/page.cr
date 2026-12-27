@@ -1091,7 +1091,9 @@ module Hpdf
     # of the page is in `GMode::TextObject`.
     def measure_text_width(text : String) : MeasuredText
       if f = @font
-        f.measure_text encoded_text(text), font_size: @font_size,
+        encoded = encoded_text(text)
+        encoded = encoded[0...-1] if encoded.is_a?(Bytes) # without the terminator
+        f.measure_text encoded, font_size: @font_size,
           width: width,
           word_space: word_space,
           char_space: char_space
@@ -1122,9 +1124,9 @@ module Hpdf
     def use_encoding(encoding : String, &)
       tmp = @encoding
       @encoding = encoding
-      v = with self yield self
+      with self yield self
+    ensure
       @encoding = tmp
-      v
     end
 
     private def encoded_text(text : String) : (String | Bytes)

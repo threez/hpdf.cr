@@ -378,4 +378,24 @@ describe Hpdf::Image do
       tm.y.should eq 6
     end
   end
+
+  it "does not count a terminator when measuring encoded text" do
+    testpage do
+      use_font Hpdf::Base14::Helvetica, 10, encoding: "WinAnsiEncoding"
+      use_encoding "CP1252" do
+        measure_text_width("äöü").len_included.should eq 3
+      end
+    end
+  end
+
+  it "restores the encoding if the block of use_encoding raises" do
+    testpage do
+      use_font Hpdf::Base14::Helvetica, 10, encoding: "WinAnsiEncoding"
+      width = text_width("äöü")
+      expect_raises(Exception, "inner") do
+        use_encoding("CP1252") { raise "inner" }
+      end
+      text_width("äöü").should eq width
+    end
+  end
 end
