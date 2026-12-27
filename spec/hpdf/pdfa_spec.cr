@@ -106,4 +106,12 @@ describe Hpdf::Doc do
       end
     end
   end
+
+  it "raises if the file to attach is missing" do
+    pdf = Hpdf::Doc.new
+    pdf.add_page
+    expect_raises(IO::Error, "Cannot open a file") do
+      pdf.attach_file "spec/data/missing.xml"
+    end
+  end
 end

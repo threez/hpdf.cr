@@ -80,4 +80,22 @@ describe Hpdf::Image do
       pdf.load_jpeg_image_from_file("spec/data/screenshot.jpeg")
     end
   end
+
+  it "rejects raw images whose buffer is too small" do
+    pdf = Hpdf::Doc.new
+    expect_raises(ArgumentError, "buffer") do
+      pdf.load_raw_image_from_mem Bytes.new(16 * 16), 16, 16, Hpdf::ColorSpace::DeviceRgb
+    end
+    expect_raises(ArgumentError, "buffer") do
+      pdf.load_raw_image_from_mem Array(UInt8).new(31, 0), 9, 16, Hpdf::ColorSpace::DeviceGray, 1
+    end
+    expect_raises(ArgumentError, "buffer") do
+      pdf.load_raw1_bit_image Bytes.new(31), width: 9, height: 16, line_width: 2
+    end
+
+    pdf.load_raw_image_from_mem Bytes.new(16 * 16 * 3), 16, 16, Hpdf::ColorSpace::DeviceRgb
+    pdf.load_raw_image_from_mem Bytes.new(16 * 16 // 2), 16, 16, Hpdf::ColorSpace::DeviceGray, 4
+    pdf.load_raw_image_from_mem Array(UInt8).new(32, 0), 9, 16, Hpdf::ColorSpace::DeviceGray, 1
+    pdf.load_raw1_bit_image Bytes.new(32), width: 9, height: 16, line_width: 2
+  end
 end

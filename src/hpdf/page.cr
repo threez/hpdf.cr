@@ -31,14 +31,14 @@ module Hpdf
     #
     # * *w* Specify the new width of a page. The valid value is between 3 and 14400.
     def width=(w : Number)
-      LibHaru.page_set_width(self, uint(w))
+      LibHaru.page_set_width(self, real(w))
     end
 
     # changes the height of a page.
     #
     # * *h* Specify the new height of a page. The valid value is between 3 and 14400.
     def height=(h : Number)
-      LibHaru.page_set_height(self, uint(h))
+      LibHaru.page_set_height(self, real(h))
     end
 
     # changes the size and direction of a page to a predefined size.
@@ -1091,7 +1091,9 @@ module Hpdf
     # of the page is in `GMode::TextObject`.
     def measure_text_width(text : String) : MeasuredText
       if f = @font
-        f.measure_text encoded_text(text), font_size: @font_size,
+        encoded = encoded_text(text)
+        encoded = encoded[0...-1] if encoded.is_a?(Bytes) # without the terminator
+        f.measure_text encoded, font_size: @font_size,
           width: width,
           word_space: word_space,
           char_space: char_space
@@ -1122,9 +1124,9 @@ module Hpdf
     def use_encoding(encoding : String, &)
       tmp = @encoding
       @encoding = encoding
-      v = with self yield self
+      with self yield self
+    ensure
       @encoding = tmp
-      v
     end
 
     private def encoded_text(text : String) : (String | Bytes)
@@ -1210,7 +1212,7 @@ module Hpdf
               spacing sp : Number = 0,
               &)
       # add line width to spacing, otherwise we see no effect of the spacing
-      sp = line_width + sp if sp > 0
+      sp = lw + sp if sp > 0
       table = Table.new(x, y, width, height, spacing: sp, fixed_row_height: fwh)
       with table yield table
       table.render(self) do |object, sym|

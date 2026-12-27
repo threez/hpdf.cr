@@ -48,12 +48,12 @@ module Hpdf
 
     # gets the type of an encoding object.
     def type : EncoderType
-      EncoderType.new(LibHaru.encoder_get_type(self))
+      EncoderType.new(LibHaru.encoder_get_type(self).to_i32)
     end
 
     # returns the type of byte in the text at position index.
     def byte_type(text : (String | Bytes), idx : Number) : ByteType
-      ByteType.new(LibHaru.encoder_get_type(self, text, uint(idx)))
+      ByteType.new(LibHaru.encoder_get_byte_type(self, text, uint(idx)).to_i32)
     end
 
     # converts a specified character code to unicode.
@@ -63,7 +63,7 @@ module Hpdf
 
     # returns the writing mode for the encoding object.
     def writing_mode
-      WritingMode.new(LibHaru.encoder_get_writing_mode(self))
+      WritingMode.new(LibHaru.encoder_get_writing_mode(self).to_i32)
     end
   end
 end

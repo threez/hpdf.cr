@@ -85,7 +85,7 @@ module Hpdf
 
     # total width of the text, number of charactors and number of the words.
     def text_width(text : (String | Bytes))
-      LibHaru.font_text_width(self, text, text.size)
+      LibHaru.font_text_width(self, text, text.bytesize)
     end
 
     # calculates the byte length which can be included within the specified width.
@@ -100,7 +100,7 @@ module Hpdf
     #   `false` it returns `10` (the end of the previous word).
     def measure_text(text : (String | Bytes), *, width : Number, font_size : Number,
                      char_space : Number, word_space : Number, word_wrap : Bool = true) : MeasuredText
-      size = LibHaru.font_measure_text(self, text, text.size,
+      size = LibHaru.font_measure_text(self, text, text.bytesize,
         real(width), real(font_size), real(char_space), real(word_space),
         bool(word_wrap), out real_width)
       MeasuredText.new(size, real_width)

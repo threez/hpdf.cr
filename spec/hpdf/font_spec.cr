@@ -33,4 +33,17 @@ describe Hpdf::Font do
     m.len_included.should eq 5
     m.real_width.should eq 42.12.to_f32
   end
+
+  it "measures all bytes of a text that is not ASCII" do
+    pdf = Hpdf::Doc.new
+    pdf.use_utf_encodings
+    font = pdf.font(pdf.load_tt_font_from_file("spec/data/fonts/Roboto-Black.ttf"), encoding: "UTF-8")
+    text = "äöü"
+
+    font.text_width(text).should eq font.text_width(text.to_slice)
+    font.text_width(text).numchars.should eq 3
+
+    options = {width: 1000, font_size: 10, char_space: 0, word_space: 0}
+    font.measure_text(text, **options).should eq font.measure_text(text.to_slice, **options)
+  end
 end

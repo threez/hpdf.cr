@@ -10,7 +10,9 @@ module Hpdf
     # Concentrating the finalizer here lets `Doc` itself stay non-finalizable,
     # which avoids Boehm's "Finalization cycle involving (???)" warning.
     private class Owner
-      def initialize(@doc : LibHaru::Doc)
+      # *handle* is read by the error handler, which only gets a pointer from C.
+      # The reference keeps it alive.
+      def initialize(@doc : LibHaru::Doc, @handle : Pointer(LibHaru::Doc))
       end
 
       def to_unsafe
@@ -24,15 +26,21 @@ module Hpdf
 
     @owner : Owner
     @pages : Array(Page)
+    @encoder_name : String?
 
     def initialize
-      doc = LibHaru.new(->(error_no, detail_no, _user_data) {
+      handle = Pointer(LibHaru::Doc).malloc(1)
+      doc = LibHaru.new(->(error_no, detail_no, user_data) {
+        # libharu refuses all further calls until the error is reset
+        pdf = user_data.as(LibHaru::Doc*).value
+        LibHaru.reset_error(pdf) if pdf
         raise Hpdf.errcode(error_no, detail_no)
-      }, nil)
+      }, handle.as(Void*))
       unless doc
         raise Error.new("error: cannot create PdfDoc object")
       end
-      @owner = Owner.new(doc)
+      handle.value = doc
+      @owner = Owner.new(doc, handle)
       @pages = Array(Page).new
     end
 
@@ -280,7 +288,8 @@ module Hpdf
     # The default value of it is 'nil'.
     def encoder : Encoder?
       v = LibHaru.get_current_encoder(self)
-      Encoder.new(v, self) unless v.nil?
+      name = @encoder_name
+      Encoder.new(name, v, self) if name && !v.null?
     end
 
     # sets the current encoder for the document.
@@ -288,6 +297,7 @@ module Hpdf
     # * *encoding_name* the name of an encoding. (See `Encodings`)
     def encoder=(encoding_name : String)
       LibHaru.set_current_encoder(self, encoding_name)
+      @encoder_name = encoding_name
     end
 
     # see `encoder=`.
@@ -635,6 +645,16 @@ module Hpdf
     def load_raw_image_from_mem(buf, width : Number, height : Number,
                                 color_space : ColorSpace = ColorSpace::DeviceRgb,
                                 bits_per_component : UInt8 = 8)
+      if buf.responds_to?(:size)
+        # the number of bytes libharu reads
+        required = if color_space.device_gray? && bits_per_component == 1
+                     (width.to_u64 + 7) // 8 * height.to_u64
+                   else
+                     components = {ColorSpace::DeviceRgb => 3, ColorSpace::DeviceCmyk => 4}[color_space]? || 1
+                     (width.to_u64 * height.to_u64 * bits_per_component + 7) // 8 * components
+                   end
+        check_buffer buf.size, required
+      end
       Image.new(LibHaru.load_raw_image_from_mem(self, buf, uint(width), uint(height), color_space, uint(bits_per_component)), self)
     end
 
@@ -676,6 +696,7 @@ module Hpdf
     def load_raw1_bit_image(source : Bytes, *, width : Number, height : Number,
                             line_width : Number, black_is1 : Bool = true,
                             top_is_first : Bool = true) : Image
+      check_buffer source.size, {line_width.to_u64, (width.to_u64 + 7) // 8}.max * height.to_u64
       Image.new(LibHaru.image_load_raw1_bit_image_from_mem(
         self, source.to_unsafe, uint(width), uint(height), uint(line_width),
         bool(black_is1), bool(top_is_first)
@@ -864,6 +885,7 @@ module Hpdf
                     creation_date : Time? = nil,
                     modification_date : Time? = nil) : self
       ef = LibHaru.attach_file(self, path)
+      raise_error unless ef # libharu does not call the error handler here
       LibHaru.embedded_file_set_name(ef, name)
       LibHaru.embedded_file_set_subtype(ef, subtype)
       LibHaru.embedded_file_set_af_relationship(ef, LibHaru::AFRelationship.new(relationship.value.to_u32))
@@ -909,6 +931,20 @@ module Hpdf
     def page(klass = Page, &)
       page = add_custom_page(klass)
       with page yield page
+    end
+
+    # libharu reads *required* bytes without knowing the size of the buffer
+    private def check_buffer(size, required)
+      return if size >= required
+      raise ArgumentError.new("the buffer has #{size} bytes, but the image needs #{required}")
+    end
+
+    # raises the error that is recorded in the document
+    private def raise_error
+      error_no = LibHaru.get_error(self)
+      detail_no = LibHaru.get_error_detail(self)
+      LibHaru.reset_error(self)
+      raise Hpdf.errcode(error_no, detail_no)
     end
   end
 end

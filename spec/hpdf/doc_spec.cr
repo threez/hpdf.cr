@@ -127,4 +127,81 @@ describe Hpdf::Doc do
       pdf.set_password_and_permission "test1234"
     end
   end
+
+  # Without `@[Raises]` on the binding the compiler does not expect an exception
+  # from a C call, and a `rescue` around `font` was ignored.
+  it "raises errors that can be rescued and stays usable afterwards" do
+    pdf = Hpdf::Doc.new
+    pdf.add_page
+
+    expect_raises(ArgumentError, "font") { pdf.font "NoSuchFont" }
+    expect_raises(IO::Error, "Cannot open a file") do
+      pdf.load_png_image_from_file "spec/data/missing.png"
+    end
+
+    pdf.add_page
+    pdf.to_io.to_s[0..4].should eq "%PDF-"
+  end
+
+  it "can set dates with offsets that are not full hours" do
+    pdf = Hpdf::Doc.new
+    [19800, 34200, -12600, -16200, 3600, -18000].each do |offset|
+      time = Time.local(2024, 1, 2, 3, 4, 5, location: Time::Location.fixed(offset))
+      pdf.creation_date = time
+      pdf.creation_date.should eq time
+      pdf.creation_date.not_nil!.offset.should eq offset
+    end
+  end
+
+  it "returns the current encoder" do
+    pdf = Hpdf::Doc.new
+    pdf.encoder.should be_nil
+    pdf.encoder = "WinAnsiEncoding"
+    pdf.encoder.not_nil!.name.should eq "WinAnsiEncoding"
+    pdf.encoder.not_nil!.type.should eq Hpdf::EncoderType::SingleByte
+    pdf.new_doc
+    pdf.encoder.should be_nil
+  end
+
+  it "returns the byte type of an encoder" do
+    pdf = Hpdf::Doc.new
+    pdf.use_jp_encodings
+    enc = pdf.find_encoder("90ms-RKSJ-H")
+    text = Bytes[0x41, 0x82, 0xa0, 0]
+    enc.type.should eq Hpdf::EncoderType::DoubleByte
+    enc.writing_mode.should eq Hpdf::WritingMode::Horizontal
+    enc.unicode(0x82a0).should eq 'あ'
+    enc.byte_type(text, 0).should eq Hpdf::ByteType::Single
+    enc.byte_type(text, 1).should eq Hpdf::ByteType::Lead
+    enc.byte_type(text, 2).should eq Hpdf::ByteType::Trial
+  end
+
+  it "can load ttf fonts from a collection" do
+    # a collection with one font: the header, then the font with its
+    # table offsets moved by the size of the header
+    ttf = File.open("spec/data/fonts/Roboto-Black.ttf", &.getb_to_end)
+    be = IO::ByteFormat::BigEndian
+    header = Bytes.new(16)
+    "ttcf".to_slice.copy_to(header)
+    be.encode(0x00010000_u32, header[4, 4])
+    be.encode(1_u32, header[8, 4])
+    be.encode(16_u32, header[12, 4])
+    be.decode(UInt16, ttf[4, 2]).times do |i|
+      field = ttf[12 + i * 16 + 8, 4]
+      be.encode(be.decode(UInt32, field) + 16, field)
+    end
+    file = File.tempfile("hpdf", ".ttc") { |io| io.write header; io.write ttf }
+
+    pdf = Hpdf::Doc.new
+    pdf.load_tt_font_from_collection_file(file.path, 0).should eq "Roboto-Black"
+    expect_raises(ArgumentError) { pdf.load_tt_font_from_collection_file(file.path, 1) }
+  ensure
+    file.try &.delete
+  end
+
+  it "names the problem if the page index is invalid" do
+    pdf = Hpdf::Doc.new
+    pdf.add_page
+    expect_raises(ArgumentError, "page index") { pdf.page_by_index 3 }
+  end
 end

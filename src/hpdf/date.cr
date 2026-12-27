@@ -12,8 +12,8 @@ module Hpdf
       @date.seconds = time.second
       if time.offset != 0
         @date.ind = time.offset < 0 ? '-' : '+'
-        @date.off_hour = (time.offset // 3600).abs
-        @date.off_minutes = (time.offset % 3600).abs
+        @date.off_hour = time.offset.abs // 3600
+        @date.off_minutes = time.offset.abs % 3600 // 60
       else
         @date.ind = ' '
       end
